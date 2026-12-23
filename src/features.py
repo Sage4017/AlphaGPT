@@ -69,8 +69,15 @@ features = {
 }
 
 
-feature_dir = clean_dir/ "features"
-feature_dir.mkdir(parents=True, exist_ok=True)
+#feature_dir = clean_dir/ "features"
+#feature_dir.mkdir(parents=True, exist_ok=True)
+
+#for name,table in features.items():
+    #table.to_parquet(feature_dir/f"{name}.parquet")
 
 for name,table in features.items():
-    table.to_parquet(feature_dir/f"{name}.parquet")
+    total = table.size
+    missing = table.isna().sum().sum()
+    print(f"{name}: " 
+          f"{missing:,}/ {total:,}"
+          f"({missing/total * 100:.2f})")
