@@ -2,7 +2,8 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-clean_dir = Path(r"C:\Users\Adil\Desktop\AlphaGPT\data\clean")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+clean_dir = PROJECT_ROOT / "data" / "clean"
 
 close = pd.read_parquet(clean_dir/"close.parquet")
 high = pd.read_parquet(clean_dir / "high.parquet")
@@ -48,3 +49,31 @@ dates = pd.DatetimeIndex(
 ).sort_values()
 
 print(dates.min(), dates.max())
+
+train_dates = dates[(dates.year >= 2013) & (dates.year <= 2020)]
+
+val_dates = dates[(dates.year >= 2021) & (dates.year <= 2022)]
+
+test_dates = dates[dates.year >= 2023]
+
+train_dates = train_dates[:-10] #remove last 10 days from train set to avoid lookahead bias
+val_dates = val_dates[:-10] #remove last 10 days from val set to avoid lookahead bias
+test_dates = test_dates[:-10] #remove last 10 days from test set to avoid lookahead bias
+
+date_level = dataset.index.get_level_values(0)
+
+train = dataset[date_level.isin(train_dates)]
+val = dataset[date_level.isin(val_dates)]
+test = dataset[date_level.isin(test_dates)]
+
+for name, data in [
+    ("Train", train),
+    ("Validation", val),
+    ("Test", test)
+]:
+    print(
+        name,
+        data.shape,
+        data.index.get_level_values(0).min(),
+        data.index.get_level_values(0).max()
+    )
